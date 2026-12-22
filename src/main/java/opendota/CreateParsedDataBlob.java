@@ -77,6 +77,10 @@ class PlayerData {
     // ability name. Lets a consumer tell whether a skill was available in a
     // given stretch of the game, instead of inferring it from xp_t.
     public Map<String, Integer> ability_learned_s = new HashMap<>();
+    // Gold received for a destroyed ward (EDOTA_ModifyGold_Reason 20), one
+    // entry per event: {time, gold}. Since 7.23 an Observer's bounty goes to
+    // whoever provided the true sight (sentry/gem owner), not the attacker.
+    public List<Map<String, Object>> ward_gold_log = new ArrayList<>();
     public Map<String, HashMap<String, Integer>> obs = new HashMap<>();
     public Map<String, HashMap<String, Integer>> sen = new HashMap<>();
     public Map<String, Integer> actions = new HashMap<>();
@@ -315,6 +319,14 @@ public class CreateParsedDataBlob {
                     return;
                 }
                 PlayerData player = container.players.get(e.slot);
+
+                if ("gold_reasons".equals(e.type) && "20".equals(e.key)
+                        && e.time != null && e.value != null && e.value > 0) {
+                    Map<String, Object> wardGold = new HashMap<>();
+                    wardGold.put("time", e.time);
+                    wardGold.put("gold", e.value);
+                    player.ward_gold_log.add(wardGold);
+                }
 
                 if (e.posData != null && e.posData) {
                     handlePosData(e, player);
