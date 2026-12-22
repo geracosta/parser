@@ -49,6 +49,8 @@ public class Entry implements Cloneable {
     public Integer charges;
     public Integer secondary_charges;
     public Integer life_state;
+    public Integer health;
+    public Integer max_health;
     public Integer level;
     public Integer kills;
     public Integer deaths;

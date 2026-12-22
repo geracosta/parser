@@ -70,6 +70,9 @@ class PlayerData {
     public List<Map<String, Object>> runes_log = new ArrayList<>();
     public List<Entry> connection_log = new ArrayList<>();
     public Map<String, HashMap<String, Integer>> lane_pos = new HashMap<>();
+    // Hero health as a percent of max health, one value per second of game
+    // time (index = second). null where the hero had no entity that second.
+    public List<Integer> hp_pct_s = new ArrayList<>();
     public Map<String, HashMap<String, Integer>> obs = new HashMap<>();
     public Map<String, HashMap<String, Integer>> sen = new HashMap<>();
     public Map<String, Integer> actions = new HashMap<>();
@@ -243,6 +246,24 @@ public class CreateParsedDataBlob {
         }
     }
 
+    private void recordHealth(Entry e, ParsedData container) {
+        if (e.time == null || e.time < 0 || e.slot == null || e.slot < 0
+                || e.slot >= container.players.size()
+                || e.health == null || e.max_health == null || e.max_health <= 0) {
+            return;
+        }
+        int pct = (int) Math.min(100, Math.round(100.0 * e.health / e.max_health));
+        List<Integer> series = container.players.get(e.slot).hp_pct_s;
+        while (series.size() < e.time) {
+            series.add(null);
+        }
+        if (series.size() == e.time) {
+            series.add(pct);
+        } else {
+            series.set(e.time, pct);
+        }
+    }
+
     private void performanceOthers(Entry e, ParsedData container, Metadata meta) {
         greevilsGreed(e, container, meta);
     }
@@ -250,6 +271,7 @@ public class CreateParsedDataBlob {
     private void populate(Entry e, ParsedData container, Metadata meta) {
         switch (e.type) {
             case "interval":
+                recordHealth(e, container);
                 break;
             case "player_slot":
                 container.players.get(Integer.valueOf(e.key)).player_slot = e.value;
