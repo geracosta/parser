@@ -73,6 +73,10 @@ class PlayerData {
     // Hero health as a percent of max health, one value per second of game
     // time (index = second). null where the hero had no entity that second.
     public List<Integer> hp_pct_s = new ArrayList<>();
+    // Game second at which each ability was first learned (level 1), keyed by
+    // ability name. Lets a consumer tell whether a skill was available in a
+    // given stretch of the game, instead of inferring it from xp_t.
+    public Map<String, Integer> ability_learned_s = new HashMap<>();
     public Map<String, HashMap<String, Integer>> obs = new HashMap<>();
     public Map<String, HashMap<String, Integer>> sen = new HashMap<>();
     public Map<String, Integer> actions = new HashMap<>();
@@ -300,6 +304,11 @@ public class CreateParsedDataBlob {
                     meta.ability_levels.put(e.unit, new HashMap<>());
                 }
                 meta.ability_levels.get(e.unit).put(e.key, e.level);
+                Integer learnSlot = meta.hero_to_slot.get(e.unit);
+                if (learnSlot != null && learnSlot >= 0 && learnSlot < container.players.size()
+                        && e.key != null && e.time != null) {
+                    container.players.get(learnSlot).ability_learned_s.putIfAbsent(e.key, e.time);
+                }
                 break;
             default:
                 if (e.slot == null || e.slot < 0 || e.slot >= container.players.size()) {
