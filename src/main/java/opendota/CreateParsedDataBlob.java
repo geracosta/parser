@@ -306,7 +306,7 @@ public class CreateParsedDataBlob {
                 meta.ability_levels.get(e.unit).put(e.key, e.level);
                 Integer learnSlot = meta.hero_to_slot.get(e.unit);
                 if (learnSlot != null && learnSlot >= 0 && learnSlot < container.players.size()
-                        && e.key != null && e.time != null) {
+                        && e.key != null && e.time != null && e.level != null && e.level >= 1) {
                     container.players.get(learnSlot).ability_learned_s.putIfAbsent(e.key, e.time);
                 }
                 break;
