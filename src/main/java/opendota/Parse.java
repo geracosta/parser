@@ -823,6 +823,10 @@ public class Parse {
 
                     if (teamSlot >= 0) {
                         entry.gold = getEntityProperty(dataTeam, "m_vecDataTeam.%i.m_iTotalEarnedGold", teamSlot);
+                        // gold in hand: what the player can spend right now
+                        Integer reliable = getEntityProperty(dataTeam, "m_vecDataTeam.%i.m_iReliableGold", teamSlot);
+                        Integer unreliable = getEntityProperty(dataTeam, "m_vecDataTeam.%i.m_iUnreliableGold", teamSlot);
+                        entry.gold_in_hand = reliable == null || unreliable == null ? null : reliable + unreliable;
                         entry.lh = getEntityProperty(dataTeam, "m_vecDataTeam.%i.m_iLastHitCount", teamSlot);
                         entry.xp = getEntityProperty(dataTeam, "m_vecDataTeam.%i.m_iTotalEarnedXP", teamSlot);
                         entry.stuns = getEntityProperty(dataTeam, "m_vecDataTeam.%i.m_fStuns", teamSlot);

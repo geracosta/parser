@@ -73,6 +73,10 @@ class PlayerData {
     // Hero health as a percent of max health, one value per second of game
     // time (index = second). null where the hero had no entity that second.
     public List<Integer> hp_pct_s = new ArrayList<>();
+    // Gold the player can spend (reliable + unreliable) and net worth, one value
+    // per second of game time (index = second). null where there is no reading.
+    public List<Integer> gold_in_hand_s = new ArrayList<>();
+    public List<Integer> net_worth_s = new ArrayList<>();
     // Game second at which each ability was first learned (level 1), keyed by
     // ability name. Lets a consumer tell whether a skill was available in a
     // given stretch of the game, instead of inferring it from xp_t.
@@ -261,14 +265,32 @@ public class CreateParsedDataBlob {
             return;
         }
         int pct = (int) Math.min(100, Math.round(100.0 * e.health / e.max_health));
-        List<Integer> series = container.players.get(e.slot).hp_pct_s;
-        while (series.size() < e.time) {
+        setAtSecond(container.players.get(e.slot).hp_pct_s, e.time, pct);
+    }
+
+    private void recordGold(Entry e, ParsedData container) {
+        if (e.time == null || e.time < 0 || e.slot == null || e.slot < 0
+                || e.slot >= container.players.size()) {
+            return;
+        }
+        PlayerData player = container.players.get(e.slot);
+        if (e.gold_in_hand != null) {
+            setAtSecond(player.gold_in_hand_s, e.time, e.gold_in_hand);
+        }
+        if (e.networth != null) {
+            setAtSecond(player.net_worth_s, e.time, e.networth);
+        }
+    }
+
+    // Seconds without a reading stay null, so index == game second
+    private void setAtSecond(List<Integer> series, int second, Integer value) {
+        while (series.size() < second) {
             series.add(null);
         }
-        if (series.size() == e.time) {
-            series.add(pct);
+        if (series.size() == second) {
+            series.add(value);
         } else {
-            series.set(e.time, pct);
+            series.set(second, value);
         }
     }
 
@@ -280,6 +302,7 @@ public class CreateParsedDataBlob {
         switch (e.type) {
             case "interval":
                 recordHealth(e, container);
+                recordGold(e, container);
                 break;
             case "player_slot":
                 container.players.get(Integer.valueOf(e.key)).player_slot = e.value;
